@@ -21,7 +21,6 @@ except ImportError:
 st.set_page_config(page_title="Cage Money", layout="wide")
 
 st.markdown("""<style>
-/* Базовый контейнер: адаптация под мобильные (iPhone XR: 414x896 CSS px) */
 .block-container{
     max-width:960px;
     padding-top:1.5rem;
@@ -33,7 +32,6 @@ h1{
     font-size:clamp(1.4rem,5vw,2.2rem);
 }
 
-/* Карточки бойцов: на узких экранах меньше аватар и отступы */
 .card{
     display:flex;
     flex-direction:column;
@@ -58,7 +56,6 @@ h1{
     line-height:1.2;
 }
 
-/* Блок схожести/счёта */
 .sim{
     display:flex;
     flex-direction:column;
@@ -86,7 +83,7 @@ h1{
     line-height:1.1;
 }
 
-/* --- iPhone XR и узкие экраны (<=480px) --- */
+/* --- Мобильный вертикальный вид (iPhone XR: 414x896) --- */
 @media (max-width: 480px){
     .block-container{
         padding-left:0.5rem !important;
@@ -97,70 +94,103 @@ h1{
         font-size:1.45rem;
         margin-bottom:0.75rem;
     }
+
+    /* Карточки: вертикальная раскладка */
     .card{
-        min-height:170px;
-        padding:10px 4px;
+        min-height:0;
+        padding:8px 4px;
+        flex-direction:row;
+        justify-content:flex-start;
+        text-align:left;
+        gap:10px;
     }
     .card img{
-        width:96px;
-        height:96px;
+        width:56px;
+        height:56px;
         border-width:2px;
-        margin-bottom:6px;
+        margin-bottom:0;
+        flex-shrink:0;
     }
     .card h3{
-        font-size:1.05rem;
-        margin-bottom:4px;
+        font-size:1rem;
+        margin:0;
+        line-height:1.15;
     }
+
     .sim{
-        min-height:170px;
+        min-height:0;
+        padding:6px 0;
+        flex-direction:row;
+        justify-content:center;
+        gap:8px;
+        flex-wrap:wrap;
     }
-    .sim span{
-        font-size:.75rem;
+    .sim > span{
+        display:none;
     }
     .sim > div[style*="font-size:2.6rem"]{
-        font-size:2rem !important;
+        font-size:1.6rem !important;
+        margin:0 !important;
+        line-height:1 !important;
     }
     .stat-score-box{
-        margin-top:8px;
-        padding-top:6px;
+        margin-top:0;
+        padding-top:0;
+        border-top:none;
+        width:auto;
+        display:flex;
+        flex-direction:row;
+        align-items:center;
+        gap:6px;
+    }
+    .stat-score-box > span{
+        font-size:.7rem;
     }
     .stat-score-val{
-        font-size:1.35rem !important;
+        font-size:1rem !important;
+        margin:0 !important;
     }
     .stat-score-val span{
-        font-size:1.35rem !important;
+        font-size:1rem !important;
     }
-    /* Кнопки в одну строку на мобильном */
+
+    /* Кнопки: в одну колонку */
     div[data-testid="stHorizontalBlock"]{
+        flex-direction:column !important;
         gap:0.4rem !important;
     }
-    /* Таблицы: горизонтальный скролл вместо сжатия */
+    div[data-testid="stHorizontalBlock"] > div[data-testid="column"]{
+        width:100% !important;
+        flex:1 1 100% !important;
+    }
+
+    /* Таблицы: горизонтальный скролл */
     div[data-testid="stDataFrame"]{
         overflow-x:auto !important;
+        -webkit-overflow-scrolling:touch;
     }
-}
+    div[data-testid="stDataFrame"] table{
+        min-width:520px;
+    }
 
-/* --- Очень узкие экраны (<=360px) --- */
-@media (max-width: 360px){
-    .card img{
-        width:80px;
-        height:80px;
-    }
-    .card h3{
-        font-size:.95rem;
-    }
-    .sim > div[style*="font-size:2.6rem"]{
-        font-size:1.7rem !important;
-    }
-}
-
-/* Убираем лишние отступы у контейнеров Streamlit на мобильном */
-@media (max-width: 480px){
     div[data-testid="stVerticalBlock"]{
         gap:0.5rem !important;
     }
     div[data-testid="stContainer"]{
         padding:0.5rem !important;
+    }
+}
+
+@media (max-width: 360px){
+    .card img{
+        width:44px;
+        height:44px;
+    }
+    .card h3{
+        font-size:.9rem;
+    }
+    .sim > div[style*="font-size:2.6rem"]{
+        font-size:1.4rem !important;
     }
 }
 </style>""", unsafe_allow_html=True)
@@ -190,7 +220,6 @@ DNA_CATEGORIES = {
     ]
 }
 
-# Versatility намеренно исключена из ядра схожести
 CORE_SIMILARITY_CATEGORIES = [
     "Ударная техника (Striking)",
     "Борьба и партер (Grappling)",
@@ -201,7 +230,6 @@ CORE_SIMILARITY_CATEGORIES = [
 GREEN = "background-color: rgba(46, 204, 113, 0.25); color: #2ecc71; font-weight: bold;"
 RED = "background-color: rgba(255, 75, 75, 0.25); color: #ff6b6b; font-weight: bold;"
 
-# Подсветка победителя в статистике: зелёный фон + зелёная обводка
 WIN_CELL = (
     "background-color: rgba(46, 204, 113, 0.22); "
     "color: #2ecc71; "
@@ -339,7 +367,6 @@ def calc_dna_similarity(d1: dict, d2: dict) -> float:
     if not cat_sims:
         return 0.0
 
-    # Фиксированный вес: каждая из 4 ядровых категорий даёт равную долю
     return round(sum(cat_sims) / len(cat_sims), 1)
 
 
@@ -405,7 +432,6 @@ def _extract_fi_stats(txt: str) -> dict:
         tdef = grab(r"TD\s+defense\s+(\d+(?:\.\d+)?)%", None)
 
     return {
-        # reach = 0 см — заглушка, трактуем как отсутствие данных
         "reach": _clean_zero(reach),
         "sd": sd,
         "sdef": sdef,
