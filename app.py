@@ -18,181 +18,226 @@ try:
 except ImportError:
     BS_PARSER = "html.parser"
 
-st.set_page_config(page_title="Cage Money", layout="wide")
+st.set_page_config(page_title="UFC_Stats", layout="centered")
 
 st.markdown("""<style>
+/* Убираем дефолтный header Streamlit, который перекрывает верх */
+header[data-testid="stHeader"]{
+    display:none !important;
+}
+
+/* Узкая вёрстка под телефон: 420px по центру */
 .block-container{
-    max-width:960px;
-    padding-top:1.5rem;
+    max-width:420px !important;
+    padding-left:0.6rem !important;
+    padding-right:0.6rem !important;
+    padding-top:calc(0.8rem + env(safe-area-inset-top)) !important;
     margin:0 auto;
 }
-h1{
+
+/* Заголовок: полностью влезает, по центру */
+.app-title{
     text-align:center;
-    margin-bottom:1.2rem;
-    font-size:clamp(1.4rem,5vw,2.2rem);
+    margin:0 0 0.75rem 0;
+    padding-top:0.2rem;
+    font-size:clamp(1.3rem, 5.5vw, 1.8rem);
+    line-height:1.3;
+    letter-spacing:0.5px;
+    overflow:visible;
+    white-space:normal;
+    word-break:keep-all;
+    color:#000 !important;
+    display:block;
 }
 
-.card{
+/* Главная карточка: 3 колонки — боец 1 | центр | боец 2 */
+.main-card{
+    display:flex;
+    flex-direction:row;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:6px;
+    padding:10px 4px;
+    color:#000;
+}
+.main-card .fighter{
+    flex:1 1 0;
     display:flex;
     flex-direction:column;
     align-items:center;
-    justify-content:center;
     text-align:center;
-    min-height:215px;
-    padding:14px 8px;
+    gap:6px;
+    min-width:0;
 }
-.card img{
-    width:130px;
-    height:130px;
+.main-card .fighter img{
+    width:84px;
+    height:84px;
     object-fit:cover;
     border-radius:50%;
-    border:3px solid #2e3440;
-    margin-bottom:10px;
+    border:2px solid #2e3440;
+    flex-shrink:0;
 }
-.card h3{
-    margin:0 0 8px;
-    font-size:1.3rem;
+.main-card .fighter.winner img{
+    border:3px solid #2ecc71;
+    box-shadow:0 0 0 2px rgba(46,204,113,0.35);
+}
+.main-card .fighter .name{
+    font-size:.85rem;
+    font-weight:600;
+    line-height:1.15;
     word-break:break-word;
-    line-height:1.2;
+    color:#000 !important;
 }
-
-.sim{
+.main-card .center{
+    flex:0 0 30%;
     display:flex;
     flex-direction:column;
     align-items:center;
-    justify-content:center;
-    min-height:215px;
+    justify-content:flex-start;
     text-align:center;
+    padding-top:6px;
+    color:#000;
 }
-.sim span{
-    font-size:.9rem;
-    color:#888;
+.main-card .center .sim-label{
+    font-size:.65rem;
+    color:#000 !important;
     text-transform:uppercase;
     letter-spacing:1px;
+    font-weight:600;
 }
-.stat-score-box{
-    margin-top:14px;
-    padding-top:10px;
-    border-top:1px solid rgba(136,136,136,0.25);
-    width:100%;
-}
-.stat-score-val{
-    font-size:1.75rem;
+.main-card .center .sim-val{
+    font-size:1.9rem;
     font-weight:800;
-    margin:2px 0 0;
+    line-height:1;
+    margin:2px 0 4px 0;
+}
+.main-card .center .score-box{
+    font-size:.7rem;
+    color:#000 !important;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-top:4px;
+    font-weight:600;
+}
+.main-card .center .score-val{
+    font-size:1.05rem;
+    font-weight:800;
     line-height:1.1;
+    margin-top:2px;
+}
+.main-card .center .score-val span{
+    color:#000 !important;
+}
+/* Победитель по статистике — только цвет цифры, без обводки */
+.main-card .center .score-val .winner-score{
+    color:#2ecc71 !important;
+    font-weight:800;
 }
 
-/* --- Мобильный вертикальный вид (iPhone XR: 414x896) --- */
-@media (max-width: 480px){
-    .block-container{
-        padding-left:0.5rem !important;
-        padding-right:0.5rem !important;
-        padding-top:0.75rem !important;
-    }
-    h1{
-        font-size:1.45rem;
-        margin-bottom:0.75rem;
-    }
-
-    /* Карточки: вертикальная раскладка */
-    .card{
-        min-height:0;
-        padding:8px 4px;
-        flex-direction:row;
-        justify-content:flex-start;
-        text-align:left;
-        gap:10px;
-    }
-    .card img{
-        width:56px;
-        height:56px;
-        border-width:2px;
-        margin-bottom:0;
-        flex-shrink:0;
-    }
-    .card h3{
-        font-size:1rem;
-        margin:0;
-        line-height:1.15;
-    }
-
-    .sim{
-        min-height:0;
-        padding:6px 0;
-        flex-direction:row;
-        justify-content:center;
-        gap:8px;
-        flex-wrap:wrap;
-    }
-    .sim > span{
-        display:none;
-    }
-    .sim > div[style*="font-size:2.6rem"]{
-        font-size:1.6rem !important;
-        margin:0 !important;
-        line-height:1 !important;
-    }
-    .stat-score-box{
-        margin-top:0;
-        padding-top:0;
-        border-top:none;
-        width:auto;
-        display:flex;
-        flex-direction:row;
-        align-items:center;
-        gap:6px;
-    }
-    .stat-score-box > span{
-        font-size:.7rem;
-    }
-    .stat-score-val{
-        font-size:1rem !important;
-        margin:0 !important;
-    }
-    .stat-score-val span{
-        font-size:1rem !important;
-    }
-
-    /* Кнопки: в одну колонку */
-    div[data-testid="stHorizontalBlock"]{
-        flex-direction:column !important;
-        gap:0.4rem !important;
-    }
-    div[data-testid="stHorizontalBlock"] > div[data-testid="column"]{
-        width:100% !important;
-        flex:1 1 100% !important;
-    }
-
-    /* Таблицы: горизонтальный скролл */
-    div[data-testid="stDataFrame"]{
-        overflow-x:auto !important;
-        -webkit-overflow-scrolling:touch;
-    }
-    div[data-testid="stDataFrame"] table{
-        min-width:520px;
-    }
-
-    div[data-testid="stVerticalBlock"]{
-        gap:0.5rem !important;
-    }
-    div[data-testid="stContainer"]{
-        padding:0.5rem !important;
-    }
+/* Кнопки — в столбик, по центру */
+div[data-testid="stHorizontalBlock"]{
+    flex-direction:column !important;
+    gap:0.4rem !important;
+    align-items:center !important;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="column"]{
+    width:100% !important;
+    flex:1 1 100% !important;
+}
+div[data-testid="stHorizontalBlock"] button{
+    display:block;
+    margin:0 auto;
 }
 
-@media (max-width: 360px){
-    .card img{
-        width:44px;
-        height:44px;
-    }
-    .card h3{
-        font-size:.9rem;
-    }
-    .sim > div[style*="font-size:2.6rem"]{
-        font-size:1.4rem !important;
-    }
+/* Таблицы-списки */
+.stat-list{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    width:100%;
+    color:#000;
 }
+.stat-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 8px;
+    border-radius:6px;
+    background:rgba(136,136,136,0.08);
+    font-size:.85rem;
+    color:#000;
+}
+.stat-row .label{
+    flex:1 1 40%;
+    font-weight:600;
+    color:#000 !important;
+}
+.stat-row .val{
+    flex:0 0 22%;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+    color:#000 !important;
+}
+.stat-row .diff{
+    flex:0 0 18%;
+    text-align:right;
+    font-size:.75rem;
+    color:#000 !important;
+}
+.stat-row .win{
+    background-color: rgba(46,204,113,0.22);
+    color:#000 !important;
+    font-weight:bold;
+    border:2px solid #2ecc71;
+    border-radius:6px;
+}
+
+/* Категории */
+.cat-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 8px;
+    border-radius:6px;
+    background:rgba(136,136,136,0.08);
+    font-size:.85rem;
+    color:#000;
+}
+.cat-row .label{
+    flex:1 1 50%;
+    font-weight:600;
+    color:#000 !important;
+    font-size:.8rem;
+}
+.cat-row .val{
+    flex:0 0 18%;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+    color:#000 !important;
+}
+.cat-row .diff{
+    flex:0 0 14%;
+    text-align:right;
+    font-size:.75rem;
+    color:#000 !important;
+}
+.cat-row .green{
+    background-color: rgba(46,204,113,0.25);
+    color:#000 !important;
+    font-weight:bold;
+    border-radius:6px;
+}
+.cat-row .red{
+    background-color: rgba(255,75,75,0.25);
+    color:#000 !important;
+    font-weight:bold;
+    border-radius:6px;
+}
+
+h3{ color:#000 !important; }
+
+div[data-testid="stVerticalBlock"]{ gap:0.5rem !important; }
+div[data-testid="stContainer"]{ padding:0.5rem !important; }
 </style>""", unsafe_allow_html=True)
 
 HEADERS = {
@@ -226,17 +271,6 @@ CORE_SIMILARITY_CATEGORIES = [
     "Урон и финиши (Damage & Finishing)",
     "Динамика и темп (Fight Dynamics)"
 ]
-
-GREEN = "background-color: rgba(46, 204, 113, 0.25); color: #2ecc71; font-weight: bold;"
-RED = "background-color: rgba(255, 75, 75, 0.25); color: #ff6b6b; font-weight: bold;"
-
-WIN_CELL = (
-    "background-color: rgba(46, 204, 113, 0.22); "
-    "color: #2ecc71; "
-    "font-weight: bold; "
-    "border: 2px solid #2ecc71; "
-    "border-radius: 6px;"
-)
 
 ROUND_SPECS = {
     "reach": 1,
@@ -288,22 +322,47 @@ def _render_avatar_html(img_url: Optional[str], name: str) -> str:
     return f'<img src="{safe_src}" alt="{safe_alt}">'
 
 
-def _render_fighters_header(
+def _render_main_card(
     safe_n1: str, i1: Optional[str],
     safe_n2: str, i2: Optional[str],
-    mid_html: str
+    sim: float,
+    score1: int, score2: int
 ) -> None:
+    sim_color = "#2ecc71" if sim > 50 else "#ff4b4b"
+
+    f1_win = score1 > score2
+    f2_win = score2 > score1
+
+    c1_cls = "winner" if f1_win else ""
+    c2_cls = "winner" if f2_win else ""
+
+    sc1_cls = "winner-score" if f1_win else ""
+    sc2_cls = "winner-score" if f2_win else ""
+
     with st.container(border=True):
-        a, mid, b = st.columns([1.3, 1.0, 1.3])
-        for col, safe_nm, im in [(a, safe_n1, i1), (b, safe_n2, i2)]:
-            col.markdown(
-                f'<div class="card">'
-                f'{_render_avatar_html(im, safe_nm)}'
-                f'<h3>{safe_nm}</h3>'
-                f'</div>',
-                unsafe_allow_html=True
-            )
-        mid.markdown(mid_html, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="main-card">'
+            f'  <div class="fighter {c1_cls}">'
+            f'    {_render_avatar_html(i1, safe_n1)}'
+            f'    <div class="name">{safe_n1}</div>'
+            f'  </div>'
+            f'  <div class="center">'
+            f'    <div class="sim-label">Схожесть</div>'
+            f'    <div class="sim-val" style="color:{sim_color};">{sim:.0f}%</div>'
+            f'    <div class="score-box">Статистика</div>'
+            f'    <div class="score-val">'
+            f'      <span class="{sc1_cls}">{score1}</span>'
+            f'      <span style="color:#000;margin:0 4px;">:</span>'
+            f'      <span class="{sc2_cls}">{score2}</span>'
+            f'    </div>'
+            f'  </div>'
+            f'  <div class="fighter {c2_cls}">'
+            f'    {_render_avatar_html(i2, safe_n2)}'
+            f'    <div class="name">{safe_n2}</div>'
+            f'  </div>'
+            f'</div>',
+            unsafe_allow_html=True
+        )
 
 
 def _find_metric_val(dna_dict: dict, metric_name: str):
@@ -514,13 +573,51 @@ def preload_fi(u1: str, u2: str):
         return r1, r2
 
 
-qp = st.query_params
-st.title("Cage Money — Style DNA")
-c1, c2 = st.columns(2, gap="medium")
-u1 = c1.text_input("Боец 1", value=qp.get("u1", ""), placeholder="https://fightintelligence.net/fighters/...")
-u2 = c2.text_input("Боец 2", value=qp.get("u2", ""), placeholder="https://fightintelligence.net/fighters/...")
+def _render_cat_list(cat_rows: list[dict]) -> None:
+    parts = ['<div class="stat-list">']
+    for row in cat_rows:
+        cat = html.escape(str(row["Категория"]))
+        v1 = row["Боец 1"]
+        v2 = row["Боец 2"]
+        diff = row["Разница"]
+        c1 = "green" if diff >= 22 else ("red" if diff <= -22 else "")
+        c2 = "green" if diff <= -22 else ("red" if diff >= 22 else "")
+        parts.append(
+            f'<div class="cat-row">'
+            f'<div class="label">{cat}</div>'
+            f'<div class="val {c1}">{v1:.1f}</div>'
+            f'<div class="val {c2}">{v2:.1f}</div>'
+            f'<div class="diff">{diff:+.1f}</div>'
+            f'</div>'
+        )
+    parts.append('</div>')
+    st.markdown("".join(parts), unsafe_allow_html=True)
 
-_, bc, br, _ = st.columns([1.45, 1.15, 0.95, 1.45])
+
+def _render_stat_list(rows: list[tuple], cmp_pairs: list[tuple]) -> None:
+    parts = ['<div class="stat-list">']
+    for i, (label, v1s, v2s, diffs) in enumerate(rows):
+        val1, val2 = cmp_pairs[i]
+        c1 = "win" if (val1 is not None and val2 is not None and val1 > val2) else ""
+        c2 = "win" if (val1 is not None and val2 is not None and val2 > val1) else ""
+        parts.append(
+            f'<div class="stat-row">'
+            f'<div class="label">{html.escape(label)}</div>'
+            f'<div class="val {c1}">{html.escape(v1s)}</div>'
+            f'<div class="val {c2}">{html.escape(v2s)}</div>'
+            f'<div class="diff">{html.escape(diffs)}</div>'
+            f'</div>'
+        )
+    parts.append('</div>')
+    st.markdown("".join(parts), unsafe_allow_html=True)
+
+
+qp = st.query_params
+st.markdown('<h1 class="app-title">UFC_Stats</h1>', unsafe_allow_html=True)
+u1 = st.text_input("Боец 1", value=qp.get("u1", ""), placeholder="https://fightintelligence.net/fighters/...")
+u2 = st.text_input("Боец 2", value=qp.get("u2", ""), placeholder="https://fightintelligence.net/fighters/...")
+
+bc, br = st.columns(2)
 if bc.button("Сравнить", type="primary", use_container_width=True):
     u1_clean, u2_clean = u1.strip(), u2.strip()
     if _is_valid_fighter_url(u1_clean) and _is_valid_fighter_url(u2_clean):
@@ -562,7 +659,6 @@ if qp.get("run") == "1" and _is_valid_fighter_url(qp.get("u1", "")) and _is_vali
     safe_n2 = html.escape(f"{n2} (2)" if n2 == n1 else n2)
 
     sim = calc_dna_similarity(d1, d2)
-    sim_color = "#2ecc71" if sim >= 60 else "#ff4b4b"
 
     stat_keys = ["reach", "sd", "sdef", "td", "tdef", "ctrl"]
     v1 = [st1.get(k) for k in stat_keys]
@@ -581,60 +677,22 @@ if qp.get("run") == "1" and _is_valid_fighter_url(qp.get("u1", "")) and _is_vali
             elif ry > rx:
                 score2 += 1
 
-    c_s1 = "#2ecc71" if score1 > score2 else ("#ff4b4b" if score1 < score2 else "#f0f2f6")
-    c_s2 = "#2ecc71" if score2 > score1 else ("#ff4b4b" if score2 < score1 else "#f0f2f6")
-
     if len(d1) < 21 or len(d2) < 21:
         st.warning(
             f"Часть параметров Style DNA не найдена на странице "
             f"({safe_n1}: {len(d1)}/21, {safe_n2}: {len(d2)}/21)."
         )
 
-    sim_mid_html = (
-        f'<div class="sim">'
-        f'<span>Схожесть</span>'
-        f'<div style="font-size:2.6rem;font-weight:800;color:{sim_color};margin:4px 0 0;line-height:1.1;">{sim:.0f}%</div>'
-        f'<div class="stat-score-box">'
-        f'<span>Статистика</span>'
-        f'<div class="stat-score-val">'
-        f'<span style="color:{c_s1};font-size:1.75rem;">{score1}</span>'
-        f'<span style="color:#888;font-size:1.4rem;margin:0 6px;">:</span>'
-        f'<span style="color:{c_s2};font-size:1.75rem;">{score2}</span>'
-        f'</div>'
-        f'</div>'
-        f'</div>'
+    _render_main_card(
+        safe_n1, i1, safe_n2, i2,
+        sim, score1, score2
     )
-    _render_fighters_header(safe_n1, i1, safe_n2, i2, sim_mid_html)
 
     if d1 and d2:
         cat_rows = calc_category_breakdown(d1, d2)
         if cat_rows:
-            st.subheader("📊 Разница по основным категориям")
-            col_b1 = f"{col_n1} (ср. P)"
-            col_b2 = f"{col_n2} (ср. P)"
-            cat_df = pd.DataFrame(cat_rows).rename(columns={
-                "Боец 1": col_b1,
-                "Боец 2": col_b2
-            })
-
-            def highlight_row_sides(row):
-                styles = pd.Series("", index=row.index)
-                diff_val = row["Разница"]
-                if diff_val >= 22.0:
-                    styles[col_b1] = GREEN
-                    styles[col_b2] = RED
-                elif diff_val <= -22.0:
-                    styles[col_b1] = RED
-                    styles[col_b2] = GREEN
-                return styles
-
-            st.dataframe(
-                cat_df.style
-                .apply(highlight_row_sides, axis=1)
-                .format({col_b1: "{:.1f}", col_b2: "{:.1f}", "Разница": "{:+.1f}"}),
-                use_container_width=True,
-                hide_index=True
-            )
+            st.subheader("📊 Категории")
+            _render_cat_list(cat_rows)
 
         def calc_diff_str(x, y, u, tm=False, decimals=2):
             if x is None or y is None:
@@ -658,50 +716,33 @@ if qp.get("run") == "1" and _is_valid_fighter_url(qp.get("u1", "")) and _is_vali
             return fmt_t(val) if tm else template.format(val)
 
         rows = [
-            ("Размах рук (Reach)",
+            ("Reach",
              fmt_val(cmp_pairs[0][0], "{:.1f} см"),
              fmt_val(cmp_pairs[0][1], "{:.1f} см"),
              calc_diff_str(cmp_pairs[0][0], cmp_pairs[0][1], "см", decimals=1)),
-            ("Sig. Strikes Differential",
-             fmt_val(cmp_pairs[1][0], "{:+.2f} /мин"),
-             fmt_val(cmp_pairs[1][1], "{:+.2f} /мин"),
+            ("SD",
+             fmt_val(cmp_pairs[1][0], "{:+.2f}"),
+             fmt_val(cmp_pairs[1][1], "{:+.2f}"),
              calc_diff_str(cmp_pairs[1][0], cmp_pairs[1][1], "уд/мин", decimals=2)),
-            ("Striking Defense",
+            ("Sdef",
              fmt_val(cmp_pairs[2][0], "{:.0f}%"),
              fmt_val(cmp_pairs[2][1], "{:.0f}%"),
              calc_diff_str(cmp_pairs[2][0], cmp_pairs[2][1], "%", decimals=0)),
-            ("Takedown Average (/15m)",
+            ("TD",
              fmt_val(cmp_pairs[3][0], "{:.2f}"),
              fmt_val(cmp_pairs[3][1], "{:.2f}"),
              calc_diff_str(cmp_pairs[3][0], cmp_pairs[3][1], "TD", decimals=2)),
-            ("Takedown Defense",
+            ("Tdef",
              fmt_val(cmp_pairs[4][0], "{:.0f}%"),
              fmt_val(cmp_pairs[4][1], "{:.0f}%"),
              calc_diff_str(cmp_pairs[4][0], cmp_pairs[4][1], "%", decimals=0)),
-            ("Control Time (/15m)",
+            ("Ctrl",
              fmt_val(cmp_pairs[5][0], "", tm=True),
              fmt_val(cmp_pairs[5][1], "", tm=True),
              calc_diff_str(cmp_pairs[5][0], cmp_pairs[5][1], "мин", tm=True))
         ]
-        rdf = pd.DataFrame(rows, columns=["Показатель", col_n1, col_n2, "Разница"])
-
-        label_to_pair = {rows[i][0]: cmp_pairs[i] for i in range(len(rows))}
-
-        def hl_stats(r):
-            s = pd.Series("", index=r.index)
-            pair = label_to_pair.get(r["Показатель"])
-            if not pair:
-                return s
-            val1, val2 = pair
-            if val1 is not None and val2 is not None:
-                if val1 > val2:
-                    s[col_n1] = WIN_CELL
-                elif val2 > val1:
-                    s[col_n2] = WIN_CELL
-            return s
-
         st.subheader("📈 Статистика")
-        st.dataframe(rdf.style.apply(hl_stats, axis=1), use_container_width=True, hide_index=True)
+        _render_stat_list(rows, cmp_pairs)
 
     else:
         st.info("Данные Style DNA для одного или обоих бойцов отсутствуют на странице.")
